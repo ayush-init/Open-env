@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Environment Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/dashboard.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-truck"></i>
+                Delivery Environment Dashboard
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text">
+                    <i class="fas fa-robot"></i>
+                    <span id="agent-status">Loading...</span>
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-cog"></i> Configuration</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="agent-config-form">
+                            <div class="mb-3">
+                                <label for="model-name" class="form-label">Model</label>
+                                <select class="form-select" id="model-name">
+                                    <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                                    <option value="gpt-4">GPT-4</option>
+                                    <option value="mock">Mock Agent (No API)</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="temperature" class="form-label">Temperature</label>
+                                <input type="range" class="form-range" id="temperature" min="0" max="1" step="0.1" value="0">
+                                <small class="text-muted">Current: <span id="temp-value">0.0</span></small>
+                            </div>
+                            <div class="mb-3">
+                                <label for="api-key" class="form-label">API Key (Optional)</label>
+                                <input type="password" class="form-control" id="api-key" placeholder="sk-...">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-save"></i> Configure Agent
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5><i class="fas fa-chart-bar"></i> Dataset Stats</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="dataset-stats">
+                            <div class="d-flex justify-content-between">
+                                <span>Total Cases:</span>
+                                <span id="total-cases">-</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Easy:</span>
+                                <span id="easy-cases">-</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Medium:</span>
+                                <span id="medium-cases">-</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Hard:</span>
+                                <span id="hard-cases">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9">
+                <!-- Tabs -->
+                <ul class="nav nav-tabs" id="main-tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="cases-tab" data-bs-toggle="tab" data-bs-target="#cases" type="button" role="tab">
+                            <i class="fas fa-list"></i> Cases
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="evaluate-tab" data-bs-toggle="tab" data-bs-target="#evaluate" type="button" role="tab">
+                            <i class="fas fa-play"></i> Evaluate
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="results-tab" data-bs-toggle="tab" data-bs-target="#results" type="button" role="tab">
+                            <i class="fas fa-chart-line"></i> Results
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content" id="main-tab-content">
+                    <!-- Cases Tab -->
+                    <div class="tab-pane fade show active" id="cases" role="tabpanel">
+                        <div class="card mt-3">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5><i class="fas fa-folder-open"></i> Case Library</h5>
+                                <div class="d-flex gap-2">
+                                    <select class="form-select form-select-sm" id="difficulty-filter" style="width: auto;">
+                                        <option value="all">All Difficulties</option>
+                                        <option value="easy">Easy</option>
+                                        <option value="medium">Medium</option>
+                                        <option value="hard">Hard</option>
+                                    </select>
+                                    <input type="text" class="form-control form-control-sm" id="search-input" placeholder="Search cases..." style="width: 200px;">
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Case ID</th>
+                                                <th>Difficulty</th>
+                                                <th>Value</th>
+                                                <th>Trust Score</th>
+                                                <th>Refunds</th>
+                                                <th>Delay</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="cases-table">
+                                            <tr>
+                                                <td colspan="7" class="text-center">Loading cases...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Evaluate Tab -->
+                    <div class="tab-pane fade" id="evaluate" role="tabpanel">
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                <h5><i class="fas fa-play-circle"></i> Agent Evaluation</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6>Single Case Evaluation</h6>
+                                        <div class="input-group mb-3">
+                                            <input type="text" class="form-control" id="single-case-id" placeholder="Enter case ID (e.g., EASY_001)">
+                                            <button class="btn btn-primary" id="evaluate-single-btn">
+                                                <i class="fas fa-play"></i> Evaluate
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6>Batch Evaluation</h6>
+                                        <div class="input-group mb-3">
+                                            <input type="number" class="form-control" id="sample-size" placeholder="Sample size (e.g., 10)" min="1" max="50">
+                                            <button class="btn btn-success" id="evaluate-batch-btn">
+                                                <i class="fas fa-list"></i> Batch Evaluate
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="evaluation-results" class="mt-4" style="display: none;">
+                                    <h6>Results</h6>
+                                    <div id="results-content"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results Tab -->
+                    <div class="tab-pane fade" id="results" role="tabpanel">
+                        <div class="card mt-3">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h5><i class="fas fa-chart-line"></i> Evaluation History</h5>
+                                <button class="btn btn-outline-primary btn-sm" id="export-results-btn">
+                                    <i class="fas fa-download"></i> Export Results
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <div id="results-history">
+                                    <p class="text-muted">No evaluation results yet. Run an evaluation to see results here.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Case Details Modal -->
+    <div class="modal fade" id="caseModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Case Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="case-details">
+                    Loading case details...
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="evaluate-from-modal">Evaluate This Case</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

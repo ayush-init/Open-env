@@ -1,0 +1,178 @@
+# OpenEnv Configuration for Last-Mile Delivery Issue Resolver
+
+name: "delivery_env"
+version: "1.0.0"
+description: "Production-quality environment for evaluating AI agents on last-mile delivery complaint resolution"
+
+# Environment specification
+environment:
+  class: "env.delivery_env.DeliveryEnv"
+  module: "delivery_env.env.delivery_env"
+  
+  # Default configuration
+  default_config:
+    max_steps: 3
+    reward_config:
+      correct_action_weight: 0.6
+      safe_decision_weight: 0.4
+      reasoning_weight: 0.2
+      message_weight: 0.2
+      investigation_weight: 0.1
+      wrong_decision_penalty: 0.5
+      high_cost_penalty_multiplier: 2.0
+      loop_penalty_per_step: 0.1
+      high_cost_threshold: 1000.0
+      fraud_risk_threshold: 0.3
+      max_steps_before_penalty: 3
+
+# Dataset configuration
+dataset:
+  path: "data/cases.json"
+  format: "json"
+  total_cases: 50
+  difficulty_distribution:
+    easy: 15
+    medium: 15
+    hard: 20
+
+# Action space
+action_space:
+  type: "discrete"
+  actions:
+    - "REFUND"
+    - "REPLACE"
+    - "REDELIVER"
+    - "ESCALATE"
+    - "REJECT_CLAIM"
+    - "REQUEST_INFO"
+
+# Observation space
+observation_space:
+  type: "structured"
+  fields:
+    case_id: "string"
+    order_value: "float"
+    item_type: "categorical"
+    otp_verified: "boolean"
+    delivery_photo: "boolean"
+    gps_confirmed: "boolean"
+    refund_count: "integer"
+    trust_score: "float"
+    complaint_delay: "integer"
+    location_type: "categorical"
+    complaint_description: "string"
+    step_count: "integer"
+    max_steps: "integer"
+    info_requested: "boolean"
+    # Hidden fields (revealed on REQUEST_INFO)
+    customer_age_months: "integer (optional)"
+    previous_complaints: "integer (optional)"
+    delivery_partner_rating: "float (optional)"
+
+# Reward configuration
+reward:
+  type: "continuous"
+  range: [0.0, 1.0]
+  components:
+    correct_action: 0.6
+    safe_decision: 0.4
+    reasoning_quality: 0.2
+    message_quality: 0.2
+    investigation_bonus: 0.1
+  penalties:
+    wrong_decision: -0.5
+    high_cost_mistake: -0.3
+    infinite_loop: -0.2
+
+# Task definitions
+tasks:
+  easy:
+    description: "Clear decision patterns with strong signals"
+    count: 15
+    characteristics:
+      - Complete delivery verification
+      - High customer trust (>0.8)
+      - Low refund count (0-1)
+      - Short complaint delays (0-3 days)
+      - Clear evidence of issues
+  
+  medium:
+    description: "Conflicting signals requiring investigation"
+    count: 15
+    characteristics:
+      - Partial delivery verification
+      - Moderate trust scores (0.5-0.8)
+      - Some refund history (1-2)
+      - Moderate complaint delays (3-7 days)
+      - Mixed evidence patterns
+  
+  hard:
+    description: "Complex scenarios with contradictory evidence"
+    count: 20
+    characteristics:
+      - No verification OR excellent history
+      - High fraud indicators OR high value
+      - Extreme delays OR perfect records
+      - Multiple red flags OR complete proof
+      - Require deep analysis
+
+# Evaluation configuration
+evaluation:
+  grader_class: "grader.evaluator.DeliveryEvaluator"
+  metrics:
+    - action_accuracy
+    - reasoning_quality
+    - message_professionalism
+    - cost_awareness
+    - fraud_detection
+    - investigation_behavior
+  
+  baseline_agent:
+    class: "scripts.baseline.OpenAIBaselineAgent"
+    model: "gpt-3.5-turbo"
+    temperature: 0.0
+
+# Deployment configuration
+deployment:
+  docker:
+    base_image: "python:3.10-slim"
+    requirements_file: "requirements.txt"
+    entry_point: "scripts.baseline"
+  
+  huggingface:
+    type: "docker"
+    requirements:
+      - docker
+      - python>=3.10
+
+# Development configuration
+development:
+  testing:
+    framework: "pytest"
+    coverage_threshold: 80
+  
+  documentation:
+    format: "markdown"
+    auto_generate: true
+  
+  validation:
+    schema_validation: true
+    type_checking: true
+
+# Metadata
+metadata:
+  author: "OpenEnv Team"
+  license: "MIT"
+  tags:
+    - "logistics"
+    - "customer-service"
+    - "decision-making"
+    - "fraud-detection"
+    - "cost-awareness"
+  
+  use_cases:
+    - "E-commerce delivery optimization"
+    - "Customer service automation"
+    - "Fraud detection systems"
+    - "AI agent evaluation"
+    - "Decision intelligence"

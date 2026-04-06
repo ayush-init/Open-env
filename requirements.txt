@@ -1,0 +1,27 @@
+# Core dependencies
+pydantic>=2.0.0
+python-dotenv>=1.0.0
+
+# OpenAI API (optional - for baseline agent)
+openai>=1.0.0
+
+# Web framework (frontend)
+flask>=2.3.0
+flask-cors>=4.0.0
+
+# Data handling
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Development and testing
+pytest>=7.0.0
+pytest-cov>=4.0.0
+
+# Optional: for enhanced evaluation
+scikit-learn>=1.3.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# Utilities
+tqdm>=4.65.0
+requests>=2.31.0
